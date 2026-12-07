@@ -17,12 +17,29 @@
         }
 
         h1 {
-            color: #FFFFFF;
+            color: white;
         }
 
         img {
             width: 300px;
             max-width: 100%;
+        }
+
+        canvas {
+            background: black;
+            border: 2px solid white;
+            max-width: 100%;
+            touch-action: none;
+        }
+
+        button {
+            background: white;
+            color: black;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            margin: 10px;
+            font-weight: bold;
         }
     </style>
 </head>
@@ -31,20 +48,171 @@
 
     <h1>Site do jacobas</h1>
 
-    <p>Feito no github, coisas aleatórias vou colocar aqui</p>
+    <p>Melhor site da internet (feita por mim)</p>
 
     <img src="tuff.png" alt="Tuff">
 
-    <audio id="backgroundMusic" autoplay loop>
+    <br><br>
+
+    <!-- MÚSICA DO DOOM -->
+    <audio controls loop>
         <source src="03. E1M1 - At Doom's Gate.mp3" type="audio/mpeg">
     </audio>
 
-    <script>
-        const music = document.getElementById("backgroundMusic");
+    <hr>
 
-        document.addEventListener("click", function() {
-            music.play();
-        }, { once: true });
+    <h2>PONG</h2>
+    <p>Arrasta o dedo para controlar sua raquete gulosa</p>
+
+    <canvas id="pong" width="600" height="350"></canvas>
+
+    <p>
+        <span id="score">0 - 0</span>
+    </p>
+
+    <button onclick="resetGame()">REINICIAR</button>
+
+    <script>
+        const canvas = document.getElementById("pong");
+        const ctx = canvas.getContext("2d");
+        const scoreText = document.getElementById("score");
+
+        let player = 125;
+        let enemy = 125;
+
+        let ballX = 300;
+        let ballY = 175;
+
+        let ballSpeedX = 4;
+        let ballSpeedY = 3;
+
+        let playerScore = 0;
+        let enemyScore = 0;
+
+        const paddleWidth = 12;
+        const paddleHeight = 90;
+
+        function draw() {
+            ctx.clearRect(0, 0, 600, 350);
+
+            // Linha central
+            ctx.setLineDash([10, 10]);
+            ctx.strokeStyle = "white";
+            ctx.beginPath();
+            ctx.moveTo(300, 0);
+            ctx.lineTo(300, 350);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Raquetes
+            ctx.fillStyle = "white";
+            ctx.fillRect(15, player, paddleWidth, paddleHeight);
+            ctx.fillRect(573, enemy, paddleWidth, paddleHeight);
+
+            // Bola
+            ctx.fillRect(ballX - 7, ballY - 7, 14, 14);
+
+            // IA
+            enemy += ((ballY - paddleHeight / 2) - enemy) * 0.07;
+
+            // Movimento da bola
+            ballX += ballSpeedX;
+            ballY += ballSpeedY;
+
+            // Colisão com paredes
+            if (ballY <= 7 || ballY >= 343) {
+                ballSpeedY *= -1;
+            }
+
+            // Colisão com raquete do jogador
+            if (
+                ballX <= 27 &&
+                ballY >= player &&
+                ballY <= player + paddleHeight
+            ) {
+                ballSpeedX = Math.abs(ballSpeedX) + 0.2;
+                ballSpeedY += (ballY - (player + 45)) * 0.08;
+            }
+
+            // Colisão com raquete da IA
+            if (
+                ballX >= 573 &&
+                ballY >= enemy &&
+                ballY <= enemy + paddleHeight
+            ) {
+                ballSpeedX = -(Math.abs(ballSpeedX) + 0.2);
+                ballSpeedY += (ballY - (enemy + 45)) * 0.08;
+            }
+
+            // Pontuação
+            if (ballX < 0) {
+                enemyScore++;
+                resetBall();
+            }
+
+            if (ballX > 600) {
+                playerScore++;
+                resetBall();
+            }
+
+            scoreText.textContent =
+                playerScore + " - " + enemyScore;
+        }
+
+        function resetBall() {
+            ballX = 300;
+            ballY = 175;
+            ballSpeedX = Math.random() > 0.5 ? 4 : -4;
+            ballSpeedY = Math.random() > 0.5 ? 3 : -3;
+        }
+
+        function resetGame() {
+            playerScore = 0;
+            enemyScore = 0;
+            player = 125;
+            enemy = 125;
+            resetBall();
+        }
+
+        // Controle por toque e mouse
+        function movePlayer(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scale = 350 / rect.height;
+
+            const y = (e.clientY - rect.top) * scale;
+
+            player = Math.max(
+                0,
+                Math.min(260, y - paddleHeight / 2)
+            );
+        }
+
+        canvas.addEventListener("pointerdown", movePlayer);
+        canvas.addEventListener("pointermove", (e) => {
+            if (e.buttons || e.pointerType === "touch") {
+                movePlayer(e);
+            }
+        });
+
+        // Controle por teclado
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowUp" || e.key === "w") {
+                player -= 25;
+            }
+
+            if (e.key === "ArrowDown" || e.key === "s") {
+                player += 25;
+            }
+
+            player = Math.max(0, Math.min(260, player));
+        });
+
+        function gameLoop() {
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        gameLoop();
     </script>
 
 </body>
