@@ -1,219 +1,857 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Site do jacobas</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Site do jacobas</title>
 
-    <style>
-        body {
-            background: #111;
-            color: white;
-            font-family: Arial;
-            text-align: center;
-            padding: 30px;
-        }
+<style>
+body {
+    background: #111;
+    color: white;
+    font-family: Arial;
+    text-align: center;
+    padding: 30px;
+}
 
-        h1 {
-            color: white;
-        }
+h1 { color: white; }
 
-        img {
-            width: 300px;
-            max-width: 100%;
-        }
+img {
+    width: 300px;
+    max-width: 100%;
+}
 
-        canvas {
-            background: black;
-            border: 2px solid white;
-            max-width: 100%;
-            touch-action: none;
-        }
+canvas {
+    background: black;
+    border: 2px solid white;
+    max-width: 100%;
+    touch-action: none;
+}
 
-        button {
-            background: white;
-            color: black;
-            padding: 10px 20px;
-            border: none;
-            border-radius: 5px;
-            margin: 10px;
-            font-weight: bold;
-        }
-    </style>
+button {
+    background: white;
+    color: black;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    margin: 10px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.game-info {
+    font-size: 18px;
+    margin: 12px;
+}
+
+#invaders {
+    width: 600px;
+    height: 420px;
+}
+</style>
 </head>
 
 <body>
 
-    <h1>Site do jacobas</h1>
+<h1>Site do jacobas</h1>
+<p>Melhor site da internet (feita por mim)</p>
 
-    <p>Melhor site da internet (feita por mim)</p>
+<img src="tuff.png" alt="Tuff">
 
-    <img src="tuff.png" alt="Tuff">
+<br><br>
 
-    <br><br>
+<audio controls loop>
+    <source src="03. E1M1 - At Doom's Gate.mp3" type="audio/mpeg">
+</audio>
 
-    <!-- MÚSICA DO DOOM -->
-    <audio controls loop>
-        <source src="03. E1M1 - At Doom's Gate.mp3" type="audio/mpeg">
-    </audio>
+<hr>
 
-    <hr>
+<!-- PONG -->
 
-    <h2>PONG</h2>
-    <p>Arrasta o dedo para controlar sua raquete gulosa</p>
+<h2>PONG</h2>
+<p>Arrasta o dedo para controlar sua raquete gulosa</p>
 
-    <canvas id="pong" width="600" height="350"></canvas>
+<canvas id="pong" width="600" height="350"></canvas>
 
-    <p>
-        <span id="score">0 - 0</span>
-    </p>
+<p><span id="score">0 - 0</span></p>
 
-    <button onclick="resetGame()">REINICIAR</button>
+<button onclick="resetGame()">REINICIAR</button>
 
-    <script>
-        const canvas = document.getElementById("pong");
-        const ctx = canvas.getContext("2d");
-        const scoreText = document.getElementById("score");
+<hr>
 
-        let player = 125;
-        let enemy = 125;
+<!-- SPACE INVADERS -->
 
-        let ballX = 300;
-        let ballY = 175;
+<h2>SPACE INVADERS</h2>
+<p>Defenda a Terra dos invasores!</p>
 
-        let ballSpeedX = 4;
-        let ballSpeedY = 3;
+<div class="game-info">
+    <span id="si-score">Pontos: 0</span> |
+    <span id="si-lives">Vidas: 3</span> |
+    <span id="si-wave">Onda: 1</span>
+</div>
 
-        let playerScore = 0;
-        let enemyScore = 0;
+<canvas id="invaders" width="600" height="420"></canvas>
 
-        const paddleWidth = 12;
-        const paddleHeight = 90;
+<p id="si-message">PRESSIONE INICIAR PARA JOGAR</p>
 
-        function draw() {
-            ctx.clearRect(0, 0, 600, 350);
+<button onclick="startInvaders()">INICIAR / REINICIAR</button>
 
-            // Linha central
-            ctx.setLineDash([10, 10]);
-            ctx.strokeStyle = "white";
-            ctx.beginPath();
-            ctx.moveTo(300, 0);
-            ctx.lineTo(300, 350);
-            ctx.stroke();
-            ctx.setLineDash([]);
+<p>Celular: arraste o dedo na tela para mover e atirar.</p>
+<p>PC: A e D para mover. Tiro automático ao se movimentar.</p>
 
-            // Raquetes
-            ctx.fillStyle = "white";
-            ctx.fillRect(15, player, paddleWidth, paddleHeight);
-            ctx.fillRect(573, enemy, paddleWidth, paddleHeight);
+<hr>
+<p>Site do jacobas © 2026</p>
 
-            // Bola
-            ctx.fillRect(ballX - 7, ballY - 7, 14, 14);
+<script>
 
-            // IA
-            enemy += ((ballY - paddleHeight / 2) - enemy) * 0.07;
+// ==========================================
+// PONG
+// ==========================================
 
-            // Movimento da bola
-            ballX += ballSpeedX;
-            ballY += ballSpeedY;
+const canvas = document.getElementById("pong");
+const ctx = canvas.getContext("2d");
+const scoreText = document.getElementById("score");
 
-            // Colisão com paredes
-            if (ballY <= 7 || ballY >= 343) {
-                ballSpeedY *= -1;
+let player = 125;
+let enemy = 125;
+
+let ballX = 300;
+let ballY = 175;
+
+let ballSpeedX = 4;
+let ballSpeedY = 3;
+
+let playerScore = 0;
+let enemyScore = 0;
+
+const paddleWidth = 12;
+const paddleHeight = 90;
+
+function draw() {
+    ctx.clearRect(0, 0, 600, 350);
+
+    ctx.setLineDash([10, 10]);
+    ctx.strokeStyle = "white";
+    ctx.beginPath();
+    ctx.moveTo(300, 0);
+    ctx.lineTo(300, 350);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "white";
+
+    ctx.fillRect(15, player, paddleWidth, paddleHeight);
+    ctx.fillRect(573, enemy, paddleWidth, paddleHeight);
+
+    ctx.fillRect(ballX - 7, ballY - 7, 14, 14);
+
+    enemy += ((ballY - paddleHeight / 2) - enemy) * 0.07;
+
+    ballX += ballSpeedX;
+    ballY += ballSpeedY;
+
+    if (ballY <= 7 || ballY >= 343) {
+        ballSpeedY *= -1;
+    }
+
+    if (
+        ballX <= 27 &&
+        ballY >= player &&
+        ballY <= player + paddleHeight
+    ) {
+        ballSpeedX = Math.abs(ballSpeedX) + 0.2;
+        ballSpeedY += (ballY - (player + 45)) * 0.08;
+    }
+
+    if (
+        ballX >= 573 &&
+        ballY >= enemy &&
+        ballY <= enemy + paddleHeight
+    ) {
+        ballSpeedX = -(Math.abs(ballSpeedX) + 0.2);
+        ballSpeedY += (ballY - (enemy + 45)) * 0.08;
+    }
+
+    if (ballX < 0) {
+        enemyScore++;
+        resetBall();
+    }
+
+    if (ballX > 600) {
+        playerScore++;
+        resetBall();
+    }
+
+    scoreText.textContent = playerScore + " - " + enemyScore;
+}
+
+function resetBall() {
+    ballX = 300;
+    ballY = 175;
+    ballSpeedX = Math.random() > 0.5 ? 4 : -4;
+    ballSpeedY = Math.random() > 0.5 ? 3 : -3;
+}
+
+function resetGame() {
+    playerScore = 0;
+    enemyScore = 0;
+    player = 125;
+    enemy = 125;
+    resetBall();
+}
+
+function movePlayer(e) {
+    const rect = canvas.getBoundingClientRect();
+    const y = (e.clientY - rect.top) * (350 / rect.height);
+
+    player = Math.max(0, Math.min(260, y - paddleHeight / 2));
+}
+
+canvas.addEventListener("pointerdown", movePlayer);
+
+canvas.addEventListener("pointermove", e => {
+    if (e.buttons || e.pointerType === "touch") movePlayer(e);
+});
+
+document.addEventListener("keydown", e => {
+    if (e.key === "ArrowUp" || e.key === "w") player -= 25;
+    if (e.key === "ArrowDown" || e.key === "s") player += 25;
+
+    player = Math.max(0, Math.min(260, player));
+});
+
+function gameLoop() {
+    draw();
+    requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+
+
+// ==========================================
+// SPACE INVADERS
+// ==========================================
+
+const siCanvas = document.getElementById("invaders");
+const siCtx = siCanvas.getContext("2d");
+
+const W = 600;
+const H = 420;
+
+const scoreDisplay = document.getElementById("si-score");
+const livesDisplay = document.getElementById("si-lives");
+const waveDisplay = document.getElementById("si-wave");
+const messageDisplay = document.getElementById("si-message");
+
+let ship;
+let aliens = [];
+let bullets = [];
+let enemyBullets = [];
+let barriers = [];
+
+let siScore = 0;
+let siLives = 3;
+let siWave = 1;
+
+let siRunning = false;
+let leftPressed = false;
+let rightPressed = false;
+let shooting = false;
+
+let alienDirection = 1;
+let alienSpeed = 28;
+
+let lastShot = 0;
+let enemyShotTimer = 0;
+let lastTime = 0;
+
+let alienDropPending = false;
+let animationId;
+
+
+// Nave
+
+function createShip() {
+    return {
+        x: 300,
+        y: 375,
+        width: 36,
+        height: 24,
+        speed: 330
+    };
+}
+
+
+// Invasores
+
+function createAliens() {
+    aliens = [];
+
+    for (let row = 0; row < 5; row++) {
+        for (let col = 0; col < 10; col++) {
+            aliens.push({
+                x: 75 + col * 47,
+                y: 55 + row * 35,
+                width: 27,
+                height: 21,
+                row,
+                alive: true
+            });
+        }
+    }
+}
+
+
+// Barreiras
+
+function createBarriers() {
+    barriers = [];
+
+    for (let i = 0; i < 4; i++) {
+        for (let row = 0; row < 3; row++) {
+            for (let col = 0; col < 5; col++) {
+                barriers.push({
+                    x: 65 + i * 145 + col * 9,
+                    y: 310 + row * 9,
+                    w: 9,
+                    h: 9,
+                    hp: 3
+                });
             }
+        }
+    }
+}
 
-            // Colisão com raquete do jogador
-            if (
-                ballX <= 27 &&
-                ballY >= player &&
-                ballY <= player + paddleHeight
-            ) {
-                ballSpeedX = Math.abs(ballSpeedX) + 0.2;
-                ballSpeedY += (ballY - (player + 45)) * 0.08;
-            }
 
-            // Colisão com raquete da IA
-            if (
-                ballX >= 573 &&
-                ballY >= enemy &&
-                ballY <= enemy + paddleHeight
-            ) {
-                ballSpeedX = -(Math.abs(ballSpeedX) + 0.2);
-                ballSpeedY += (ballY - (enemy + 45)) * 0.08;
-            }
+// Iniciar
 
-            // Pontuação
-            if (ballX < 0) {
-                enemyScore++;
-                resetBall();
-            }
+function startInvaders() {
+    cancelAnimationFrame(animationId);
 
-            if (ballX > 600) {
-                playerScore++;
-                resetBall();
-            }
+    siScore = 0;
+    siLives = 3;
+    siWave = 1;
 
-            scoreText.textContent =
-                playerScore + " - " + enemyScore;
+    ship = createShip();
+
+    bullets = [];
+    enemyBullets = [];
+
+    alienDirection = 1;
+    alienSpeed = 28;
+
+    alienDropPending = false;
+    enemyShotTimer = 0;
+    lastShot = 0;
+
+    leftPressed = false;
+    rightPressed = false;
+    shooting = false;
+
+    createAliens();
+    createBarriers();
+
+    siRunning = true;
+
+    updateInfo();
+
+    messageDisplay.textContent = "DESTRUA OS INVASORES!";
+
+    lastTime = performance.now();
+
+    animationId = requestAnimationFrame(invadersLoop);
+}
+
+
+function updateInfo() {
+    scoreDisplay.textContent = "Pontos: " + siScore;
+    livesDisplay.textContent = "Vidas: " + siLives;
+    waveDisplay.textContent = "Onda: " + siWave;
+}
+
+
+// Colisão
+
+function collision(a, b) {
+    return (
+        a.x < b.x + b.width &&
+        a.x + a.width > b.x &&
+        a.y < b.y + b.height &&
+        a.y + a.height > b.y
+    );
+}
+
+
+// Tiro do jogador
+
+function shoot() {
+    const now = performance.now();
+
+    if (now - lastShot < 300) return;
+
+    lastShot = now;
+
+    bullets.push({
+        x: ship.x - 2,
+        y: ship.y - 17,
+        width: 5,
+        height: 14,
+        speed: 460
+    });
+}
+
+
+// Tiro inimigo
+
+function enemyShoot() {
+    const living = aliens.filter(a => a.alive);
+
+    if (!living.length) return;
+
+    const alien = living[Math.floor(Math.random() * living.length)];
+
+    enemyBullets.push({
+        x: alien.x + alien.width / 2 - 2,
+        y: alien.y + alien.height,
+        width: 5,
+        height: 12,
+        speed: 145 + siWave * 8
+    });
+}
+
+
+// Atualizar invasores
+
+function updateAliens(dt) {
+    const living = aliens.filter(a => a.alive);
+
+    if (!living.length) return;
+
+    if (alienDropPending) {
+        for (const alien of living) {
+            alien.y += 13;
         }
 
-        function resetBall() {
-            ballX = 300;
-            ballY = 175;
-            ballSpeedX = Math.random() > 0.5 ? 4 : -4;
-            ballSpeedY = Math.random() > 0.5 ? 3 : -3;
+        alienDropPending = false;
+    }
+
+    let minX = Infinity;
+    let maxX = -Infinity;
+
+    for (const alien of living) {
+        minX = Math.min(minX, alien.x);
+        maxX = Math.max(maxX, alien.x + alien.width);
+    }
+
+    const movement = alienDirection * alienSpeed * dt;
+
+    if (
+        maxX + movement >= W - 12 ||
+        minX + movement <= 12
+    ) {
+        alienDirection *= -1;
+        alienDropPending = true;
+    } else {
+        for (const alien of living) {
+            alien.x += movement;
+        }
+    }
+
+    for (const alien of living) {
+        if (alien.y + alien.height >= 295) {
+            endInvaders(false);
+            return;
+        }
+    }
+}
+
+
+// Atualização geral
+
+function updateInvaders(dt) {
+    if (!siRunning) return;
+
+    if (leftPressed) ship.x -= ship.speed * dt;
+    if (rightPressed) ship.x += ship.speed * dt;
+
+    ship.x = Math.max(20, Math.min(W - 20, ship.x));
+
+    // Tiro automático ao movimentar ou arrastar no celular.
+    if (leftPressed || rightPressed || shooting) shoot();
+
+    updateAliens(dt);
+
+    if (!siRunning) return;
+
+    const remaining = aliens.filter(a => a.alive).length;
+
+    alienSpeed = Math.min(
+        95,
+        28 + (50 - remaining) * 0.55 + (siWave - 1) * 4
+    );
+
+    // Tiros do jogador
+
+    for (let i = bullets.length - 1; i >= 0; i--) {
+        const b = bullets[i];
+
+        b.y -= b.speed * dt;
+
+        if (b.y < 0) {
+            bullets.splice(i, 1);
+            continue;
         }
 
-        function resetGame() {
-            playerScore = 0;
-            enemyScore = 0;
-            player = 125;
-            enemy = 125;
-            resetBall();
-        }
+        let hit = false;
 
-        // Controle por toque e mouse
-        function movePlayer(e) {
-            const rect = canvas.getBoundingClientRect();
-            const scale = 350 / rect.height;
+        for (const alien of aliens) {
+            if (!alien.alive) continue;
 
-            const y = (e.clientY - rect.top) * scale;
+            if (collision(b, alien)) {
+                alien.alive = false;
+                bullets.splice(i, 1);
 
-            player = Math.max(
-                0,
-                Math.min(260, y - paddleHeight / 2)
-            );
-        }
+                siScore += (5 - alien.row) * 10;
 
-        canvas.addEventListener("pointerdown", movePlayer);
-        canvas.addEventListener("pointermove", (e) => {
-            if (e.buttons || e.pointerType === "touch") {
-                movePlayer(e);
+                hit = true;
+                break;
             }
-        });
-
-        // Controle por teclado
-        document.addEventListener("keydown", (e) => {
-            if (e.key === "ArrowUp" || e.key === "w") {
-                player -= 25;
-            }
-
-            if (e.key === "ArrowDown" || e.key === "s") {
-                player += 25;
-            }
-
-            player = Math.max(0, Math.min(260, player));
-        });
-
-        function gameLoop() {
-            draw();
-            requestAnimationFrame(gameLoop);
         }
 
-        gameLoop();
-    </script>
+        if (hit) continue;
+
+        for (let j = barriers.length - 1; j >= 0; j--) {
+            const block = barriers[j];
+
+            if (collision(b, {
+                x: block.x,
+                y: block.y,
+                width: block.w,
+                height: block.h
+            })) {
+                block.hp--;
+                bullets.splice(i, 1);
+
+                if (block.hp <= 0) barriers.splice(j, 1);
+
+                break;
+            }
+        }
+    }
+
+    // Inimigos atirando
+
+    enemyShotTimer += dt;
+
+    if (enemyShotTimer >= Math.max(0.65, 1.8 - siWave * 0.08)) {
+        enemyShoot();
+        enemyShotTimer = 0;
+    }
+
+    // Tiros inimigos
+
+    for (let i = enemyBullets.length - 1; i >= 0; i--) {
+        const b = enemyBullets[i];
+
+        b.y += b.speed * dt;
+
+        if (b.y > H) {
+            enemyBullets.splice(i, 1);
+            continue;
+        }
+
+        const shipBox = {
+            x: ship.x - ship.width / 2,
+            y: ship.y - ship.height / 2,
+            width: ship.width,
+            height: ship.height
+        };
+
+        if (collision(b, shipBox)) {
+            enemyBullets.splice(i, 1);
+            siLives--;
+
+            updateInfo();
+
+            if (siLives <= 0) {
+                endInvaders(false);
+                return;
+            }
+
+            continue;
+        }
+
+        for (let j = barriers.length - 1; j >= 0; j--) {
+            const block = barriers[j];
+
+            if (collision(b, {
+                x: block.x,
+                y: block.y,
+                width: block.w,
+                height: block.h
+            })) {
+                block.hp--;
+                enemyBullets.splice(i, 1);
+
+                if (block.hp <= 0) barriers.splice(j, 1);
+
+                break;
+            }
+        }
+    }
+
+    // Próxima onda
+
+    if (remaining === 0) {
+        siWave++;
+
+        bullets = [];
+        enemyBullets = [];
+
+        alienDirection = 1;
+        alienDropPending = false;
+
+        createAliens();
+        createBarriers();
+
+        messageDisplay.textContent = "ONDA " + siWave + "!";
+    }
+
+    updateInfo();
+}
+
+
+// Desenhar nave
+
+function drawShip() {
+    siCtx.fillStyle = "#00ff66";
+
+    siCtx.beginPath();
+    siCtx.moveTo(ship.x, ship.y - 17);
+    siCtx.lineTo(ship.x - 19, ship.y + 12);
+    siCtx.lineTo(ship.x + 19, ship.y + 12);
+    siCtx.closePath();
+    siCtx.fill();
+
+    siCtx.fillStyle = "white";
+    siCtx.fillRect(ship.x - 3, ship.y - 5, 6, 10);
+}
+
+
+// Desenhar aliens
+
+function drawAliens() {
+    const colors = [
+        "#ff4444",
+        "#ff4444",
+        "#ffff55",
+        "#55ddff",
+        "#55ddff"
+    ];
+
+    for (const a of aliens) {
+        if (!a.alive) continue;
+
+        siCtx.fillStyle = colors[a.row];
+
+        siCtx.fillRect(a.x + 5, a.y, 17, 5);
+        siCtx.fillRect(a.x, a.y + 5, 27, 10);
+        siCtx.fillRect(a.x + 4, a.y + 15, 5, 6);
+        siCtx.fillRect(a.x + 18, a.y + 15, 5, 6);
+
+        siCtx.fillStyle = "black";
+        siCtx.fillRect(a.x + 6, a.y + 7, 4, 4);
+        siCtx.fillRect(a.x + 17, a.y + 7, 4, 4);
+    }
+}
+
+
+// Barreiras
+
+function drawBarriers() {
+    for (const b of barriers) {
+        siCtx.fillStyle =
+            b.hp === 3 ? "#00dd66" :
+            b.hp === 2 ? "#cccc44" : "#dd6644";
+
+        siCtx.fillRect(b.x, b.y, b.w - 1, b.h - 1);
+    }
+}
+
+
+// Tiros
+
+function drawBullets() {
+    siCtx.fillStyle = "#ffff00";
+
+    for (const b of bullets) {
+        siCtx.fillRect(b.x, b.y, b.width, b.height);
+    }
+
+    siCtx.fillStyle = "#ff3333";
+
+    for (const b of enemyBullets) {
+        siCtx.fillRect(b.x, b.y, b.width, b.height);
+    }
+}
+
+
+// Desenhar jogo
+
+function drawInvaders() {
+    siCtx.clearRect(0, 0, W, H);
+
+    // Estrelas
+    siCtx.fillStyle = "#555";
+
+    for (let i = 0; i < 35; i++) {
+        siCtx.fillRect(
+            (i * 137 + 31) % W,
+            (i * 83 + 19) % H,
+            2,
+            2
+        );
+    }
+
+    siCtx.strokeStyle = "#00ff66";
+    siCtx.beginPath();
+    siCtx.moveTo(0, 400);
+    siCtx.lineTo(W, 400);
+    siCtx.stroke();
+
+    if (ship) drawShip();
+    drawAliens();
+    drawBarriers();
+    drawBullets();
+}
+
+
+// Finalizar
+
+function endInvaders(won) {
+    siRunning = false;
+    shooting = false;
+
+    messageDisplay.textContent = won
+        ? "VOCÊ SALVOU A TERRA!"
+        : "GAME OVER! A TERRA FOI INVADIDA.";
+
+    drawInvaders();
+
+    siCtx.fillStyle = "rgba(0,0,0,0.8)";
+    siCtx.fillRect(0, 0, W, H);
+
+    siCtx.textAlign = "center";
+
+    siCtx.fillStyle = won ? "#00ff66" : "#ff4444";
+    siCtx.font = "bold 36px Arial";
+
+    siCtx.fillText(
+        won ? "YOU WIN!" : "GAME OVER",
+        W / 2,
+        190
+    );
+
+    siCtx.fillStyle = "white";
+    siCtx.font = "20px Arial";
+    siCtx.fillText("Pontuação: " + siScore, W / 2, 235);
+
+    siCtx.font = "14px Arial";
+    siCtx.fillText("Clique em INICIAR / REINICIAR", W / 2, 275);
+
+    siCtx.textAlign = "left";
+    updateInfo();
+}
+
+
+// Loop
+
+function invadersLoop(time) {
+    if (!siRunning) return;
+
+    const dt = Math.min((time - lastTime) / 1000, 0.04);
+    lastTime = time;
+
+    updateInvaders(dt);
+    drawInvaders();
+
+    if (siRunning) {
+        animationId = requestAnimationFrame(invadersLoop);
+    }
+}
+
+
+// Teclado: A e D
+
+document.addEventListener("keydown", e => {
+    const key = e.key.toLowerCase();
+
+    if (key === "a" || key === "d") {
+        e.preventDefault();
+    }
+
+    if (key === "a") {
+        leftPressed = true;
+    }
+
+    if (key === "d") {
+        rightPressed = true;
+    }
+});
+
+document.addEventListener("keyup", e => {
+    const key = e.key.toLowerCase();
+
+    if (key === "a") {
+        leftPressed = false;
+    }
+
+    if (key === "d") {
+        rightPressed = false;
+    }
+});
+
+
+// Controle pelo toque na tela
+
+function moveShipToPointer(e) {
+    const rect = siCanvas.getBoundingClientRect();
+
+    ship.x = (e.clientX - rect.left) * (W / rect.width);
+
+    ship.x = Math.max(20, Math.min(W - 20, ship.x));
+}
+
+siCanvas.addEventListener("pointerdown", e => {
+    if (!siRunning) return;
+
+    e.preventDefault();
+    siCanvas.setPointerCapture(e.pointerId);
+
+    moveShipToPointer(e);
+    shooting = true;
+});
+
+siCanvas.addEventListener("pointermove", e => {
+    if (e.pointerType === "touch" && siRunning && e.buttons) {
+        moveShipToPointer(e);
+    }
+});
+
+siCanvas.addEventListener("pointerup", () => shooting = false);
+siCanvas.addEventListener("pointercancel", () => shooting = false);
+
+
+// Tela inicial
+
+ship = createShip();
+createAliens();
+createBarriers();
+
+drawInvaders();
+
+</script>
 
 </body>
 </html>
